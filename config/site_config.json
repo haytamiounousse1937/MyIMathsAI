@@ -1,0 +1,134 @@
+{
+  "_help": "Selectors below come from your inspector output. The 'success' conditions are INFERRED (not yet observed) - the first real test will confirm or correct them.",
+  "base_url": "https://login.myimaths.com/login",
+  "browser": {
+    "persist_session": false,
+    "channel": "msedge",
+    "slow_mo_ms": 0
+  },
+  "timeouts": {
+    "stage_seconds": 45,
+    "human_seconds": 300
+  },
+  "credentials": {
+    "stage1_username": {
+      "label": "School username",
+      "secret": false,
+      "env": "MYIMATHS_STAGE1_USERNAME"
+    },
+    "stage1_password": {
+      "label": "School password",
+      "secret": true,
+      "env": "MYIMATHS_STAGE1_PASSWORD"
+    },
+    "stage2_username": {
+      "label": "My portal username",
+      "secret": false,
+      "env": "MYIMATHS_STAGE2_USERNAME"
+    },
+    "stage2_password": {
+      "label": "My portal password",
+      "secret": true,
+      "env": "MYIMATHS_STAGE2_PASSWORD"
+    }
+  },
+  "stages": [
+    {
+      "name": "School login",
+      "before": [],
+      "frame_selector": "",
+      "fields": [
+        {
+          "selector": "#account_user_name",
+          "credential": "stage1_username"
+        },
+        {
+          "selector": "#account_password",
+          "credential": "stage1_password"
+        }
+      ],
+      "submit": {
+        "selector": "#loginform input[name=\"commit\"]"
+      },
+      "failure": [],
+      "success": {
+        "mode": "any",
+        "conditions": [
+          {
+            "type": "url_contains",
+            "value": "app.myimaths.com"
+          }
+        ]
+      }
+    },
+    {
+      "name": "My portal login",
+      "before": [
+        {
+          "action": "click",
+          "selector": "button:has-text(\"My portal login\")",
+          "optional": true
+        }
+      ],
+      "frame_selector": "",
+      "fields": [
+        {
+          "selector": "#student_user_name",
+          "credential": "stage2_username"
+        },
+        {
+          "selector": "#student_password",
+          "credential": "stage2_password"
+        }
+      ],
+      "submit": {
+        "selector": "#loginform input[name=\"commit\"]"
+      },
+      "failure": [],
+      "success": {
+        "mode": "all",
+        "conditions": [
+          {
+            "type": "url_not_contains",
+            "value": "login_modal=true"
+          },
+          {
+            "type": "selector_hidden",
+            "value": "#student_user_name"
+          }
+        ]
+      }
+    }
+  ],
+  "dashboard": {
+    "url": "https://app.myimaths.com/myportal/student/my_homework",
+    "success": {
+      "mode": "all",
+      "conditions": [
+        {
+          "type": "url_contains",
+          "value": "/myportal/student/my_homework"
+        },
+        {
+          "type": "selector_visible",
+          "value": "a[href=\"/myportal/student/my_homework\"]"
+        }
+      ]
+    }
+  },
+  "challenge_selectors": [],
+  "auto_accept_cookies": false,
+  "cookie_accept_selector": "#onetrust-accept-btn-handler",
+  "homework": {
+    "_help": "Rows are the buttons on the homework list whose text contains one of these status words.",
+    "list_url": "https://app.myimaths.com/myportal/student/my_homework",
+    "row_selector": "button[type=\"button\"]",
+    "row_text_pattern": "(Due|Overdue|Completed)",
+    "load_timeout_ms": 15000
+  },
+  "ai": {
+    "provider": "gemini",
+    "model": "gemini-3.6-flash",
+    "full_page_screenshot": false
+  }
+}
